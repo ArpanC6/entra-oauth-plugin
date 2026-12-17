@@ -73,6 +73,11 @@ public class EntraOAuthCredentials extends BaseStandardCredentials
         this.authorityHost = Util.fixEmptyAndTrim(authorityHost);
     }
 
+    private Object readResolve() {
+        lastTokenError = null;
+        return this;
+    }
+
     @NonNull
     public String getTenantId() {
         return tenantId == null ? "" : tenantId;
