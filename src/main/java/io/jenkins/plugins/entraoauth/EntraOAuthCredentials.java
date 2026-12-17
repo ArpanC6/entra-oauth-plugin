@@ -51,6 +51,8 @@ public class EntraOAuthCredentials extends BaseStandardCredentials
 
     private transient volatile IConfidentialClientApplication application;
 
+    private transient String lastTokenError;
+
     @DataBoundConstructor
     public EntraOAuthCredentials(
             @CheckForNull CredentialsScope scope,
@@ -113,16 +115,24 @@ public class EntraOAuthCredentials extends BaseStandardCredentials
         return ScopeUtils.parseScopes(getScopes());
     }
 
+    @CheckForNull
+    public String getLastTokenError() {
+        return lastTokenError;
+    }
+
     @Override
     public Secret getAccessToken(OAuth2ScopeRequirement requirement) {
         try {
             return acquireToken(requirement);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+            lastTokenError = "Interrupted while acquiring Entra access token";
             LOGGER.log(Level.WARNING, "Interrupted while acquiring Entra access token", e);
         } catch (ExecutionException e) {
+            lastTokenError = e.getMessage();
             LOGGER.log(Level.WARNING, "Failed to acquire Entra access token", e);
         } catch (Exception e) {
+            lastTokenError = e.getMessage();
             LOGGER.log(Level.WARNING, "Unable to acquire Entra access token", e);
         }
         return null;
@@ -176,7 +186,7 @@ public class EntraOAuthCredentials extends BaseStandardCredentials
      */
     private boolean validateScopesCompatibility(
             Collection<String> requestedScopes) {
-     
+
         Set<String> configuredScopes = new HashSet<>(getScopeList());
 
         for (String requested : requestedScopes) {
