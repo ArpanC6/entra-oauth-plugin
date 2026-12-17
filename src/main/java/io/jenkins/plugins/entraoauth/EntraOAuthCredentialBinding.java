@@ -7,6 +7,7 @@ import hudson.FilePath;
 import hudson.Launcher;
 import hudson.model.Run;
 import hudson.model.TaskListener;
+import hudson.util.Secret;
 import org.jenkinsci.Symbol;
 import org.jenkinsci.plugins.credentialsbinding.BindingDescriptor;
 import org.jenkinsci.plugins.credentialsbinding.MultiBinding;
@@ -49,7 +50,11 @@ public class EntraOAuthCredentialBinding extends MultiBinding<EntraOAuthCredenti
         Map<String, String> publicValues = new LinkedHashMap<>();
         (credentials.isUsernameSecret() ? secretValues : publicValues).put(usernameVariable, credentials.getUsername());
         EntraOAuth2ScopeRequirement requirement = new EntraOAuth2ScopeRequirement(credentials.getScopeList());
-        secretValues.put(tokenVariable, credentials.getAccessToken(requirement).getPlainText());
+        Secret token = credentials.getAccessToken(requirement);
+        if (token == null) {
+            throw new IllegalStateException("Failed to acquire Entra access token for credential: " + credentials.getId());
+        }
+        secretValues.put(tokenVariable, token.getPlainText());
         return new MultiEnvironment(secretValues, publicValues);
     }
 
