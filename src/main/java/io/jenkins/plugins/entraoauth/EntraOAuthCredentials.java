@@ -13,6 +13,7 @@ import com.microsoft.aad.msal4j.IConfidentialClientApplication;
 import com.microsoft.aad.msal4j.MsalServiceException;
 import edu.umd.cs.findbugs.annotations.CheckForNull;
 import edu.umd.cs.findbugs.annotations.NonNull;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import hudson.Extension;
 import hudson.Util;
 import hudson.util.ComboBoxModel;
@@ -51,6 +52,8 @@ public class EntraOAuthCredentials extends BaseStandardCredentials
 
     private transient volatile IConfidentialClientApplication application;
 
+    @SuppressFBWarnings(value = "SE_TRANSIENT_FIELD_NOT_RESTORED",
+            justification = "lastTokenError is runtime-only debug info, not persisted state")
     private transient String lastTokenError;
 
     @DataBoundConstructor
@@ -71,11 +74,6 @@ public class EntraOAuthCredentials extends BaseStandardCredentials
         this.scopes = Util.fixEmptyAndTrim(scopes);
         this.username = Util.fixEmptyAndTrim(username);
         this.authorityHost = Util.fixEmptyAndTrim(authorityHost);
-    }
-
-    private Object readResolve() {
-        lastTokenError = null;
-        return this;
     }
 
     @NonNull
